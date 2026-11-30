@@ -5,6 +5,10 @@ import { appUrl } from "./appUrl";
 
 export type SocialReturn = { code?: string; error?: string; errorDescription?: string };
 
+// La dirección con la que abrió la página, tomada antes de que React y la
+// navegación la reescriban (la navegación cambia `/?code=…` por `/entrar`).
+let landingUrl: string | null = typeof window !== "undefined" && window.location ? window.location.href : null;
+
 // A dónde se va la app para entrar con Google y cómo vuelve
 // (`social/social_browser*.dart`).
 //
@@ -39,9 +43,12 @@ export const SocialBrowser = {
   },
 
   // El `?code=` o `?error=` con que Roble devuelve a la app web.
+  // Se lee una sola vez: el código es de un solo uso.
   readReturn(): SocialReturn {
-    if (!this.isWeb) return {};
-    return parseReturn(window.location.href);
+    if (!this.isWeb || !landingUrl) return {};
+    const url = landingUrl;
+    landingUrl = null;
+    return parseReturn(url);
   },
 
   // El código es de un solo uso: se borra de la dirección **antes** de

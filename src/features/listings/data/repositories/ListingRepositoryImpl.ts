@@ -102,7 +102,7 @@ export class ListingRepositoryImpl implements ListingRepository {
         creator_id: draft.creatorId,
         creator_name: draft.creatorName,
         max_members: draft.maxMembers,
-        required_skills: draft.requiredSkills,
+        required_skills: jsonColumn(draft.requiredSkills),
         group_id: draft.groupId,
         group_name: draft.groupName,
         status: draft.status,
@@ -217,7 +217,7 @@ export class ListingRepositoryImpl implements ListingRepository {
         description,
         category: updated.category,
         max_members: updated.maxMembers,
-        required_skills: updated.requiredSkills,
+        required_skills: jsonColumn(updated.requiredSkills),
         status: updated.status,
       }),
     );
@@ -384,4 +384,12 @@ function toRequest(row: Row): JoinRequest | null {
     availability: str(row.availability),
     status: requestStatusFromName(row.status),
   };
+}
+
+// `required_skills` es `jsonb`. Un arreglo enviado tal cual, Roble lo pasa a la
+// base como arreglo de PostgreSQL y la conversión a JSON falla («Conversión
+// inválida»). Como texto JSON la columna lo guarda como lista, y al leerlo
+// `stringsOf` acepta las dos formas.
+function jsonColumn(values: string[]): string {
+  return JSON.stringify(values);
 }
